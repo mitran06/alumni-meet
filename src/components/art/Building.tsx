@@ -22,6 +22,7 @@ const PAD = 22;
  * Windows light up as people arrive.
  */
 export function Building({ windows, mood = "day", className, title, trees = true }: Props) {
+  const glowId = `glow-${mood}`;
   const n = Math.max(windows.length, 12);
   const cols = Math.min(18, Math.max(6, Math.round(Math.sqrt(n * 1.7) / BAY) * BAY || BAY));
   const rows = Math.ceil(n / cols);
@@ -53,7 +54,7 @@ export function Building({ windows, mood = "day", className, title, trees = true
     return (
       <g key={w.id} className={`bw ${w.lit ? "bw--lit" : ""}`}>
         {w.title && <title>{w.title}</title>}
-        {w.lit && <rect x={x - 5} y={y - 4} width={ww + 10} height={wh + 9} rx="8" fill={palette.lit} className="bw__glow" />}
+        {w.lit && <rect x={x - 4} y={y - 3} width={ww + 8} height={wh + 7} rx="8" fill={palette.lit} className="bw__glow" filter={`url(#${glowId})`} />}
         <path d={`M${x} ${y + wh}V${y + 7}a7 7 0 0 1 ${ww} 0V${y + wh}Z`} fill={w.lit ? palette.lit : palette.win} className="bw__pane" />
         <path d={`M${x - 2} ${y + wh + 2}h${ww + 4}`} stroke={palette.line} strokeWidth="1.6" />
       </g>
@@ -92,6 +93,11 @@ export function Building({ windows, mood = "day", className, title, trees = true
 
   return (
     <svg className={`building building--${mood} ${className ?? ""}`} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={title ?? "The Bengaluru campus building"}>
+      <defs>
+        <filter id={glowId} x="-60%" y="-60%" width="220%" height="220%">
+          <feGaussianBlur stdDeviation={mood === "dusk" ? 4 : 2.5} />
+        </filter>
+      </defs>
       {/* side wings */}
       <rect x={6} y={groundY - 120} width={sideW} height={120 + groundH} fill={palette.wallShade} />
       <rect x={W - sideW - 6} y={groundY - 120} width={sideW} height={120 + groundH} fill={palette.wallShade} />

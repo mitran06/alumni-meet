@@ -6,3 +6,7 @@ node_modules/
 backups/
 *.csv
 *.csv.zip
+data/
+!tests/fixtures/*.csv
+tsconfig.tsbuildinfo
+.playwright-mcp/

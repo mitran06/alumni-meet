@@ -1,10 +1,10 @@
 import { redirect } from "next/navigation";
 import { currentAlum } from "@/lib/auth";
-import { anonymousWindows } from "@/lib/campus";
+import { arrivedCount } from "@/lib/campus";
 import { TornPanel } from "@/components/art/Torn";
 import { HeroLettering } from "@/components/art/Lettering";
 import { LogoChip } from "@/components/art/LogoChip";
-import { Building } from "@/components/art/Building";
+import { Sparkle } from "@/components/art/Sparkle";
 import { Credit } from "@/components/Credit";
 import { LoginForm } from "@/components/alumni/LoginForm";
 
@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 
 export default async function Entry() {
   if (await currentAlum()) redirect("/home");
-  const { windows } = anonymousWindows();
+  const arrived = arrivedCount();
   return (
     <main className="entry">
       <header className="entry__top">
@@ -29,8 +29,16 @@ export default async function Entry() {
           </p>
           <LoginForm />
         </div>
-        <div className="entry__campus">
-          <Building windows={windows} mood="day" title="The campus building. A window lights up for every alumnus who arrives." />
+        <div className="arrived" aria-live="polite">
+          <svg className="arrived__spark" viewBox="-14 -14 28 28" aria-hidden><Sparkle x={0} y={0} /></svg>
+          {arrived > 0 ? (
+            <p>
+              <span className="arrived__num">{arrived}</span>
+              <span className="arrived__label">{arrived === 1 ? "alumnus has arrived" : "alumni have arrived"}</span>
+            </p>
+          ) : (
+            <p className="arrived__label">No one has arrived yet. Doors open at 4 PM.</p>
+          )}
         </div>
       </TornPanel>
       <footer className="entry__foot">

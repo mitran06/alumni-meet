@@ -1,16 +1,22 @@
 import "server-only";
 import { getDb } from "./db";
-import { hashStr } from "./rng";
-import type { Window } from "@/components/art/Building";
+import { enteredDirectory, type Attendee } from "./attendees";
 
-/** Anonymous window grid for alumni pages: one window per expected guest, lit for each arrival. */
-export function anonymousWindows(): { windows: Window[]; here: number; expected: number } {
-  const rows = getDb()
-    .prepare("SELECT id, entered_at FROM attendees WHERE attending != 'declined' OR entered_at IS NOT NULL")
-    .all() as { id: number; entered_at: string | null }[];
-  const windows = rows
-    .map((r) => ({ id: r.id, lit: !!r.entered_at, k: hashStr(String(r.id * 2654435761)) }))
-    .sort((a, b) => a.k - b.k)
-    .map(({ id, lit }) => ({ id, lit }));
-  return { windows, here: windows.filter((w) => w.lit).length, expected: windows.length };
+export function arrivedCount(): number {
+  return (getDb().prepare("SELECT count(*) AS c FROM attendees WHERE entered_at IS NOT NULL").get() as { c: number }).c;
+}
+
+/** Who's-here teaser for the signed-in alumnus: everyone else who has checked in, newest first. */
+export function hereSummary(me: Attendee) {
+  const others = enteredDirectory(getDb())
+    .filter((p) => p.id !== me.id)
+    .sort((a, b) => (a.enteredAt < b.enteredAt ? 1 : -1));
+  const sameBatch = others.filter((p) => p.batches.some((b) => me.batches.includes(b))).length;
+  const sameBranch = others.filter((p) => p.branches.some((b) => me.branches.includes(b))).length;
+  return {
+    count: others.length,
+    sameBatch,
+    sameBranch,
+    faces: others.slice(0, 5).map((p) => ({ id: p.id, name: p.name })),
+  };
 }

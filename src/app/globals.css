@@ -75,12 +75,13 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .field__hint { font-size: 0.85rem; color: var(--ink-soft); }
 .input {
   width: 100%; min-height: 54px; padding: 0 16px;
-  background: var(--cream); border: 2px solid var(--ink); border-radius: var(--radius-s);
+  background: var(--cream); color: var(--ink); caret-color: var(--rust); border: 2px solid var(--ink); border-radius: var(--radius-s);
   font-size: 1.05rem; box-shadow: 3px 3px 0 var(--ink);
   transition: box-shadow 140ms var(--ease-out), transform 140ms var(--ease-out);
 }
 .input:focus { outline: none; box-shadow: 5px 5px 0 var(--ink); transform: translate(-1px, -1px); }
 select.input { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%233A1E10' stroke-width='2'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 16px center; background-size: 12px; padding-right: 40px; }
+.input::placeholder { color: rgba(58, 30, 16, 0.45); opacity: 1; }
 textarea.input { padding: 12px 16px; min-height: 90px; resize: vertical; }
 
 /* ---------- logo chip ---------- */
@@ -96,6 +97,7 @@ textarea.input { padding: 12px 16px; min-height: 90px; resize: vertical; }
 .credit { display: inline-flex; align-items: center; gap: 8px; font-size: 0.86rem; color: var(--ink-soft); }
 .credit a { color: var(--ink); font-weight: 700; text-decoration-color: var(--rust); text-decoration-thickness: 2px; text-underline-offset: 3px; text-decoration-style: wavy; }
 .credit--sticker {
+  white-space: nowrap; font-size: clamp(0.74rem, 3.5vw, 0.86rem);
   background: var(--cream); color: var(--ink); padding: 9px 14px 9px 11px;
   border: 1.5px dashed rgba(58, 30, 16, 0.35); border-radius: 10px;
   box-shadow: 0 8px 18px -12px rgba(80, 32, 10, 0.7);

@@ -4,7 +4,7 @@ import { json, setAlumCookie } from "@/lib/auth";
 import { allow, clientIp } from "@/lib/throttle";
 
 export async function POST(req: Request) {
-  if (!allow(`login:${clientIp(req)}`, 30, 60_000)) return json({ error: "Too many tries. Wait a minute and try again." }, 429);
+  if (!allow(`login:${clientIp(req)}`, 300, 60_000)) return json({ error: "Too many tries. Wait a minute and try again." }, 429);
   const body = (await req.json().catch(() => ({}))) as { email?: string };
   const email = (body.email ?? "").trim();
   if (!email.includes("@")) return json({ error: "Enter the email you used to register." }, 400);

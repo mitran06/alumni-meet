@@ -95,6 +95,46 @@
 .panel--quiet { background: transparent; box-shadow: none; border: 2px dashed rgba(58, 30, 16, 0.3); }
 .panel__title { font-size: 1.55rem; color: var(--rust); }
 .panel__row { display: flex; flex-wrap: wrap; gap: 10px; }
+@media (min-width: 900px) { .panel--wide { grid-column: 1 / -1; } }
+
+/* early batches: one meter plus a two-handle year range */
+.early { gap: 18px; }
+.early__head { display: grid; gap: 4px; }
+.early__meter { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 16px; row-gap: 6px; }
+.early__num { font-family: var(--font-display); font-size: 2.6rem; line-height: 1; color: var(--rust); font-variant-numeric: tabular-nums; }
+.early__num span { font-size: 1.4rem; color: var(--ink-soft); }
+.early__track { height: 18px; background: var(--paper-deep); border-radius: 999px; overflow: hidden; }
+.early__track span { display: block; height: 100%; background: var(--rust); border-radius: inherit; transition: width 600ms var(--ease-out); }
+.early__note { grid-column: 1 / -1; font-size: 0.9rem; }
+.early__range { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; gap: 4px; }
+.early__legend { padding: 0; margin-bottom: 6px; font-weight: 700; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-soft); }
+.yrange { position: relative; height: 30px; }
+.yrange__rail, .yrange__sel { position: absolute; top: 50%; height: 8px; margin-top: -4px; border-radius: 999px; pointer-events: none; }
+.yrange__rail { left: 0; right: 0; background: var(--paper-deep); }
+.yrange__sel { background: var(--rust); }
+.yrange input {
+  position: absolute; inset: 0; width: 100%; height: 100%; margin: 0;
+  background: none; pointer-events: none; -webkit-appearance: none; appearance: none;
+}
+.yrange input::-webkit-slider-runnable-track { background: none; height: 100%; }
+.yrange input::-moz-range-track { background: none; }
+.yrange input::-webkit-slider-thumb {
+  -webkit-appearance: none; pointer-events: auto; cursor: grab;
+  width: 24px; height: 24px; margin-top: 3px; border-radius: 50%;
+  background: var(--cream); border: 3px solid var(--ink); box-shadow: 2px 2px 0 var(--ink);
+}
+.yrange input::-moz-range-thumb {
+  pointer-events: auto; cursor: grab;
+  width: 18px; height: 18px; border-radius: 50%;
+  background: var(--cream); border: 3px solid var(--ink); box-shadow: 2px 2px 0 var(--ink);
+}
+.yrange input:focus-visible::-webkit-slider-thumb { outline: 3px solid var(--gold); outline-offset: 2px; }
+.yrange input:focus-visible::-moz-range-thumb { outline: 3px solid var(--gold); outline-offset: 2px; }
+.yrange__ends { display: flex; justify-content: space-between; font-size: 0.82rem; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.yrange__pick { font-weight: 800; color: var(--ink); }
+@media (min-width: 900px) {
+  .early { grid-template-columns: minmax(170px, auto) 1fr minmax(260px, 320px); align-items: center; column-gap: 32px; padding: 22px 26px; }
+}
 
 .arrivals { list-style: none; margin: 0; padding: 0; display: grid; }
 .arrivals li { display: grid; grid-template-columns: 4.8rem 1fr; column-gap: 10px; padding: 9px 0; border-bottom: 1px dashed rgba(58, 30, 16, 0.25); }
@@ -106,7 +146,11 @@
 .timeline { margin: 0; display: grid; gap: 6px; }
 .timeline svg { width: 100%; height: auto; overflow: visible; }
 
-.bars { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; max-height: 360px; overflow: auto; }
+.bars {
+  list-style: none; margin: 0; padding: 0 14px 0 0; display: grid; gap: 9px; max-height: 360px; overflow: auto;
+  /* keep the counts clear of the scrollbar, overlay scrollbars included */
+  scrollbar-gutter: stable; scrollbar-width: thin; scrollbar-color: rgba(58, 30, 16, 0.35) transparent;
+}
 .bars li { display: grid; grid-template-columns: minmax(84px, 7.5rem) 1fr auto; align-items: center; gap: 10px; font-size: 0.92rem; }
 .bars__label { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bars__track { height: 12px; background: var(--paper-deep); border-radius: 999px; overflow: hidden; }
@@ -208,6 +252,7 @@
 
 /* ================= UPLOAD ================= */
 .upload { display: grid; gap: 18px; }
+.export { margin-top: 36px; }
 .drop {
   display: grid; justify-items: center; gap: 6px; padding: 34px 20px; cursor: pointer;
   background: var(--cream); border: 3px dashed var(--ink); border-radius: 20px; text-align: center;

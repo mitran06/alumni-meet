@@ -65,6 +65,73 @@ function Bars({ rows, format = (k: string) => k }: { rows: Stats["byBatch"]; for
   );
 }
 
+const EARLY_KEY = "am26.earlyRange";
+const EARLY_DEFAULT: [number, number] = [2006, 2010];
+
+function EarlyBatches({ people }: { people: Stats["years"] }) {
+  const [lo, hi] = useMemo(() => {
+    const ys = people.flatMap((p) => p.years);
+    if (!ys.length) return [EARLY_DEFAULT[0], new Date().getFullYear()];
+    return [Math.min(...ys, EARLY_DEFAULT[0]), Math.max(...ys, EARLY_DEFAULT[1])];
+  }, [people]);
+  const [range, setRange] = useState<[number, number]>(EARLY_DEFAULT);
+  useEffect(() => {
+    try {
+      const v = JSON.parse(localStorage.getItem(EARLY_KEY) ?? "null");
+      if (Array.isArray(v) && v.length === 2 && v.every(Number.isInteger) && v[0] <= v[1]) setRange([v[0], v[1]]);
+    } catch {}
+  }, []);
+  const set = (r: [number, number]) => {
+    setRange(r);
+    try { localStorage.setItem(EARLY_KEY, JSON.stringify(r)); } catch {}
+  };
+  const from = Math.max(lo, Math.min(range[0], hi));
+  const to = Math.max(from, Math.min(range[1], hi));
+
+  const inRange = people.filter((p) => p.years.some((y) => y >= from && y <= to));
+  const total = inRange.length;
+  const entered = inRange.filter((p) => p.entered).length;
+  const pct = total ? (entered / total) * 100 : 0;
+  const span = Math.max(hi - lo, 1);
+  const at = (y: number) => `${((y - lo) / span) * 100}%`;
+  const label = from === to ? `Class of ${shortYear(String(from))}` : `Classes of ${shortYear(String(from))} to ${shortYear(String(to))}`;
+
+  return (
+    <section className="panel panel--wide early">
+      <div className="early__head">
+        <h2 className="panel__title">Early batches</h2>
+        <p className="muted">{label}</p>
+      </div>
+      <div className="early__meter">
+        <p className="early__num">
+          {entered}<span>/{total}</span>
+        </p>
+        <div className="early__track" role="meter" aria-valuenow={entered} aria-valuemin={0} aria-valuemax={total} aria-label={`${label}: ${entered} of ${total} here`}>
+          <span style={{ width: `${pct}%` }} />
+        </div>
+        <p className="muted early__note">{total ? `${entered} here, of ${total} expected` : "No one registered from these years."}</p>
+      </div>
+      <fieldset className="early__range">
+        <legend className="early__legend">Early range</legend>
+        <div className="yrange">
+          <span className="yrange__rail" aria-hidden />
+          <span className="yrange__sel" aria-hidden style={{ left: at(from), right: `calc(100% - ${at(to)})` }} />
+          <input type="range" min={lo} max={hi} step={1} value={from} aria-label="From batch year" aria-valuetext={String(from)}
+            style={from === hi ? { zIndex: 1 } : undefined}
+            onChange={(e) => set([Math.min(Number(e.target.value), to), to])} />
+          <input type="range" min={lo} max={hi} step={1} value={to} aria-label="To batch year" aria-valuetext={String(to)}
+            onChange={(e) => set([from, Math.max(Number(e.target.value), from)])} />
+        </div>
+        <div className="yrange__ends" aria-hidden>
+          <span>{lo}</span>
+          <span className="yrange__pick">{from === to ? from : `${from} – ${to}`}</span>
+          <span>{hi}</span>
+        </div>
+      </fieldset>
+    </section>
+  );
+}
+
 export function Board({ initial }: { initial: Stats }) {
   const [s, setS] = useState(initial);
   const refresh = useCallback(() => api<Stats>("/api/admin/stats").then(setS).catch(() => {}), []);
@@ -132,6 +199,8 @@ export function Board({ initial }: { initial: Stats }) {
           <Timeline times={s.timeline} />
         </section>
 
+        <EarlyBatches people={s.years} />
+
         <section className="panel">
           <h2 className="panel__title">By batch</h2>
           <Bars rows={s.byBatch} format={(k) => (/^\d{4}$/.test(k) ? `Class of ${shortYear(k)}` : k)} />
@@ -142,15 +211,9 @@ export function Board({ initial }: { initial: Stats }) {
           <Bars rows={s.byBranch} />
         </section>
 
-        <section className="panel panel--quiet">
-          <h2 className="panel__title">Data</h2>
-          <p className="muted">
-            {s.lastImport ? `Guest list last uploaded at ${formatTime(s.lastImport)}, ${new Date(s.lastImport).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short" })}.` : "No guest list uploaded yet."}
-          </p>
-          <div className="panel__row">
-            <a className="btn btn--cream" href="/api/admin/export">Export CSV</a>
-            <Link className="btn btn--ghost" href="/admin/upload">Upload new list</Link>
-          </div>
+        <section className="panel">
+          <h2 className="panel__title">By department</h2>
+          <Bars rows={s.byDepartment} />
         </section>
       </div>
     </div>

@@ -1,6 +1,6 @@
 import type Database from "better-sqlite3";
 import { normEmail } from "./qr";
-import { parseBatches, parseBranches, type ParsedRow } from "./importCsv";
+import { DEPARTMENTS, parseBatches, parseBranches, parseDepartments, type ParsedRow } from "./importCsv";
 
 export type AttendingAll = "yes" | "maybe" | "declined" | "spot";
 
@@ -178,9 +178,17 @@ export type Stats = {
   windows: { id: number; name: string; batch: string; entered: boolean; attending: AttendingAll }[];
   byBatch: { key: string; total: number; entered: number }[];
   byBranch: { key: string; total: number; entered: number }[];
+  byDepartment: { key: string; total: number; entered: number }[];
+  /** one entry per counted guest, so the board can total any range of batch years without double counting */
+  years: { years: number[]; entered: boolean }[];
   recent: { id: number; name: string; batchRaw: string; branchRaw: string; enteredAt: string }[];
   timeline: string[];
   lastImport: string | null;
+};
+
+const deptRank = (k: string) => {
+  const i = (DEPARTMENTS as readonly string[]).indexOf(k);
+  return i === -1 ? DEPARTMENTS.length : i;
 };
 
 export function stats(db: Database.Database): Stats {
@@ -213,6 +221,8 @@ export function stats(db: Database.Database): Stats {
       .map((a) => ({ id: a.id, name: a.name, batch: a.batches[0] ?? "", entered: !!a.enteredAt, attending: a.attending })),
     byBatch: group((a) => a.batches).sort((a, b) => (a.key === "Staff" ? 1 : b.key === "Staff" ? -1 : a.key.localeCompare(b.key))),
     byBranch: group((a) => a.branches).sort((a, b) => b.total - a.total),
+    byDepartment: group((a) => parseDepartments(a.branchRaw)).sort((a, b) => deptRank(a.key) - deptRank(b.key)),
+    years: counted.map((a) => ({ years: a.batches.filter((b) => /^\d{4}$/.test(b)).map(Number), entered: !!a.enteredAt })),
     recent: entered.slice(0, 8).map((a) => ({ id: a.id, name: a.name, batchRaw: a.batchRaw, branchRaw: a.branchRaw, enteredAt: a.enteredAt! })),
     timeline: entered.map((a) => a.enteredAt!).reverse(),
     lastImport: getMeta(db, "last_import"),

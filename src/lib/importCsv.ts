@@ -58,6 +58,31 @@ export function parseBranches(s: string): string[] {
   return uniq(splitMulti(s).map(normalizeBranch));
 }
 
+/** Degree order used on the desk board. */
+export const DEPARTMENTS = ["B.Tech", "M.Tech", "PhD", "MBA", "MCA", "BCA", "Other"] as const;
+
+// bare engineering branch names people type without "Btech" in front
+const UG_BRANCH = /^(b\.?\s*e\b|cse|ece|eee|eac|mee|ise|aie|ee|ec|cs|it|me|ce|ai|ds|aero|mech|civil|computer|electrical|electronics)/;
+
+/** Degree(s) from the free-text branch answer, e.g. "Btech EEE, Phd, Mtech" -> B.Tech, PhD, M.Tech. */
+export function parseDepartments(branchRaw: string): string[] {
+  const parts = branchRaw.split(/[;,/]/).map((p) => p.trim().toLowerCase()).filter(Boolean);
+  if (!parts.length) return [];
+  const found = new Set<string>();
+  let unknown = false;
+  for (const p of parts) {
+    if (/\bph\.?\s*d\b/.test(p)) found.add("PhD");
+    else if (/\bm\.?\s*-?\s*tech\b/.test(p)) found.add("M.Tech");
+    else if (/\b(e\s*-?\s*)?mba\b/.test(p)) found.add("MBA");
+    else if (/\bmca\b/.test(p)) found.add("MCA");
+    else if (/\bbca\b/.test(p)) found.add("BCA");
+    else if (/\bb\.?\s*-?\s*tech\b/.test(p) || UG_BRANCH.test(p)) found.add("B.Tech");
+    else unknown = true; // e.g. a specialisation like "VLSI" next to "Mtech"
+  }
+  if (!found.size && unknown) found.add("Other");
+  return DEPARTMENTS.filter((d) => found.has(d));
+}
+
 export function parseBatches(s: string): string[] {
   return uniq(
     splitMulti(s).map((p) => {

@@ -72,3 +72,26 @@ describe("normalizers", () => {
     expect(parseTimestamp("garbage")).toBeNull();
   });
 });
+
+describe("parseDepartments", () => {
+  it("maps branch answers seen in the real form to degrees", async () => {
+    const { parseDepartments } = await import("@/lib/importCsv");
+    expect(parseDepartments("Btech ECE")).toEqual(["B.Tech"]);
+    expect(parseDepartments("B. Tech EAC")).toEqual(["B.Tech"]);
+    expect(parseDepartments("Btech- CSE-AI")).toEqual(["B.Tech"]);
+    expect(parseDepartments("CSE AI")).toEqual(["B.Tech"]);
+    expect(parseDepartments("AIE")).toEqual(["B.Tech"]);
+    expect(parseDepartments("B tech Aero")).toEqual(["B.Tech"]);
+    expect(parseDepartments("Btech ECE, Ece")).toEqual(["B.Tech"]);
+    expect(parseDepartments("Mtech")).toEqual(["M.Tech"]);
+    expect(parseDepartments("Mtech, VLSI")).toEqual(["M.Tech"]);
+    expect(parseDepartments("Phd, Mtech")).toEqual(["M.Tech", "PhD"]);
+    expect(parseDepartments("Btech EEE, Phd, Mtech")).toEqual(["B.Tech", "M.Tech", "PhD"]);
+    expect(parseDepartments("MBA")).toEqual(["MBA"]);
+    expect(parseDepartments("E-MBA")).toEqual(["MBA"]);
+    expect(parseDepartments("MCA")).toEqual(["MCA"]);
+    expect(parseDepartments("Btech CSE;Btech CSE (AI)")).toEqual(["B.Tech"]);
+    expect(parseDepartments("Architecture")).toEqual(["Other"]);
+    expect(parseDepartments("")).toEqual([]);
+  });
+});

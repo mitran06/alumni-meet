@@ -34,6 +34,15 @@
 
 .login { width: min(100%, 470px); display: grid; gap: 10px; margin-top: 4px; text-align: left; }
 .login__label { font-weight: 600; font-size: 0.98rem; }
+.idnote {
+  display: flex; align-items: center; gap: 12px; margin-bottom: 6px;
+  background: var(--cream); color: var(--ink);
+  padding: 12px 16px; border-radius: 12px; border-left: 6px solid var(--gold);
+  box-shadow: 0 4px 0 var(--rust-deep);
+  font-size: 0.95rem; line-height: 1.4;
+}
+.idnote__icon { width: 34px; flex: none; color: var(--rust); }
+.idnote strong { font-weight: 800; }
 .login__row { display: grid; gap: 12px; }
 .login__input { border-color: var(--ink); }
 .login__btn { min-height: 56px; }

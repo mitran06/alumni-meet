@@ -26,6 +26,17 @@ export function LoginForm() {
 
   return (
     <form className="login" onSubmit={submit} noValidate>
+      <div className="idnote" role="note">
+        <svg className="idnote__icon" viewBox="0 0 32 24" aria-hidden>
+          <rect x="1.5" y="1.5" width="29" height="21" rx="3" fill="none" stroke="currentColor" strokeWidth="2.5" />
+          <circle cx="10" cy="10" r="3.2" fill="currentColor" />
+          <path d="M4.8 18.5c.8-2.8 2.8-4.2 5.2-4.2s4.4 1.4 5.2 4.2" fill="currentColor" />
+          <path d="M19 9h8M19 14h6" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
+        </svg>
+        <p>
+          <strong>Bring a government ID or your college ID.</strong> You&rsquo;ll need to show it with your pass at the entry desk.
+        </p>
+      </div>
       <label className="login__label" htmlFor="email">Sign in with the email you registered with</label>
       <div className="login__row">
         <input
